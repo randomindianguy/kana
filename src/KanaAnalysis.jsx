@@ -1,523 +1,470 @@
 import { useState } from "react";
 
-// Kana's actual palette: cream bg, deep navy text, salmon/coral accent, black contrast sections
 const C = {
-  cream: "#FAF6F1",
-  creamDark: "#F0EBE4",
-  white: "#FFFFFF",
-  black: "#1A1A1A",
-  blackSection: "#1C1C1C",
-  navy: "#1B3A4B",
-  navyDeep: "#0F2530",
+  bg: "#F0F0F0",
+  card: "#FFFFFF",
+  cardHover: "#FAFAFA",
   text: "#1A1A1A",
   textSoft: "#4A4A4A",
-  textMuted: "#7A7A7A",
-  textLight: "#A0A0A0",
+  textMuted: "#888",
+  textLight: "#AAA",
   salmon: "#F5A490",
-  salmonLight: "#FAC4B8",
-  salmonBg: "#F9C8BC",
-  salmonSection: "#F5B8AA",
+  salmonDeep: "#E08870",
+  salmonBg: "#FFF0EC",
   teal: "#2A7B6F",
-  tealLight: "#E8F4F0",
-  border: "#E2DDD6",
-  borderLight: "#EDE8E2",
-  surfaceCard: "#FFFFFF",
+  tealBg: "#EEFAF6",
+  navy: "#1B3A4B",
+  black: "#1C1C1C",
+  border: "#E8E8E8",
+  borderLight: "#F0F0F0",
 };
 
 const f = {
-  heading: "'Plus Jakarta Sans', -apple-system, sans-serif",
-  body: "'Plus Jakarta Sans', -apple-system, sans-serif",
-  mono: "'JetBrains Mono', 'Fira Code', monospace",
+  h: "'Plus Jakarta Sans', -apple-system, sans-serif",
+  b: "'Plus Jakarta Sans', -apple-system, sans-serif",
+  m: "'JetBrains Mono', monospace",
 };
 
 const fontLink = "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap";
 
-// ─── Shared Components ───────────────────────────────────
+// ─── Little Helpers ──────────────────────────────────────
 
-const Tag = ({ children, variant = "default" }) => {
-  const styles = {
-    default: { color: C.navy, bg: `${C.navy}10`, border: `${C.navy}20` },
-    salmon: { color: C.salmon, bg: `${C.salmon}18`, border: `${C.salmon}30` },
-    teal: { color: C.teal, bg: C.tealLight, border: `${C.teal}25` },
-    dark: { color: C.white, bg: C.blackSection, border: C.blackSection },
-  };
-  const s = styles[variant] || styles.default;
-  return (
-    <span style={{
-      display: "inline-block", fontSize: 10, fontFamily: f.mono, fontWeight: 500,
-      letterSpacing: "0.08em", textTransform: "uppercase", color: s.color,
-      background: s.bg, border: `1px solid ${s.border}`, padding: "4px 10px", borderRadius: 20,
-    }}>{children}</span>
-  );
-};
-
-const Divider = () => <div style={{ height: 1, background: C.border, margin: "40px 0" }} />;
-
-const SectionLabel = ({ children, dark }) => (
-  <div style={{
-    fontFamily: f.mono, fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase",
-    color: dark ? C.textLight : C.textMuted, marginBottom: 14,
-  }}>{children}</div>
+const Pill = ({ children, color = C.textMuted }) => (
+  <span style={{
+    display: "inline-block", fontSize: 10, fontFamily: f.m, fontWeight: 500,
+    letterSpacing: "0.06em", textTransform: "uppercase", color,
+    background: `${color}12`, padding: "4px 10px", borderRadius: 20,
+  }}>{children}</span>
 );
 
-const Callout = ({ children, type = "insight" }) => {
-  const isQuestion = type === "question";
+const Card = ({ children, style = {}, onClick, hover = false }) => {
+  const [hov, setHov] = useState(false);
   return (
-    <div style={{
-      padding: "20px 24px",
-      background: isQuestion ? C.tealLight : `${C.salmon}12`,
-      borderRadius: 12,
-      margin: "24px 0",
-      borderLeft: `3px solid ${isQuestion ? C.teal : C.salmon}`,
-    }}>
-      <div style={{
-        fontFamily: f.mono, fontSize: 9, letterSpacing: "0.12em", textTransform: "uppercase",
-        color: isQuestion ? C.teal : C.salmon, marginBottom: 8, fontWeight: 600,
-      }}>{type}</div>
-      <div style={{
-        fontFamily: f.body, fontSize: 14, lineHeight: 1.65, color: C.text,
-      }}>{children}</div>
-    </div>
+    <div
+      onClick={onClick}
+      onMouseEnter={() => setHov(true)}
+      onMouseLeave={() => setHov(false)}
+      style={{
+        background: C.card,
+        borderRadius: 16,
+        padding: 24,
+        cursor: onClick ? "pointer" : "default",
+        transition: "all 0.25s ease",
+        transform: hover && hov ? "translateY(-2px)" : "none",
+        boxShadow: hov && hover ? "0 8px 30px rgba(0,0,0,0.06)" : "0 1px 3px rgba(0,0,0,0.04)",
+        ...style,
+      }}
+    >{children}</div>
   );
 };
 
-const NextTabButton = ({ onClick, teaser, label }) => (
-  <div onClick={onClick} style={{
-    marginTop: 56, padding: "24px 28px", background: C.blackSection, borderRadius: 14,
-    cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "space-between",
-    transition: "transform 0.2s ease",
-  }}
-    onMouseEnter={(e) => e.currentTarget.style.transform = "translateY(-2px)"}
-    onMouseLeave={(e) => e.currentTarget.style.transform = "none"}
-  >
+const Aside = ({ children }) => (
+  <p style={{
+    fontFamily: f.b, fontSize: 13, color: C.textMuted, fontStyle: "italic",
+    margin: "16px 0", lineHeight: 1.6, paddingLeft: 16,
+    borderLeft: `2px solid ${C.salmon}`,
+  }}>{children}</p>
+);
+
+const NextBtn = ({ onClick, label, teaser }) => (
+  <Card hover onClick={onClick} style={{
+    marginTop: 52, background: C.black, cursor: "pointer",
+    display: "flex", alignItems: "center", justifyContent: "space-between",
+  }}>
     <div>
-      <div style={{
-        fontFamily: f.mono, fontSize: 9, letterSpacing: "0.12em", textTransform: "uppercase",
-        color: C.salmon, marginBottom: 8,
-      }}>Continue reading</div>
-      <div style={{
-        fontFamily: f.heading, fontSize: 18, fontWeight: 700, color: C.white, marginBottom: 4,
-      }}>{label}</div>
-      <div style={{
-        fontFamily: f.body, fontSize: 14, color: "#999", fontStyle: "italic",
-      }}>{teaser}</div>
+      <div style={{ fontFamily: f.m, fontSize: 9, letterSpacing: "0.1em", textTransform: "uppercase", color: C.salmon, marginBottom: 8 }}>
+        Next 
+      </div>
+      <div style={{ fontFamily: f.h, fontSize: 18, fontWeight: 700, color: "#FFF", marginBottom: 4 }}>{label}</div>
+      <div style={{ fontFamily: f.b, fontSize: 14, color: "#777" }}>{teaser}</div>
     </div>
-    <div style={{
-      fontSize: 28, color: C.salmon, marginLeft: 24, fontWeight: 300,
-    }}>→</div>
-  </div>
+    <span style={{ fontSize: 28, color: C.salmon }}>→</span>
+  </Card>
 );
 
 // ─── Data ────────────────────────────────────────────────
 
 const roxSteps = [
-  { id: 1, label: "Account research agents", desc: "Useful enough to justify connecting data", type: "wedge" },
-  { id: 2, label: "Calendar integration", desc: "Sellers see pre-call context", type: "int" },
-  { id: 3, label: "Email integration", desc: "Communication patterns enrich account profiles", type: "int" },
-  { id: 4, label: "CRM integration", desc: "Pipeline data flows into unified view", type: "int" },
-  { id: 5, label: "Slack + support tickets", desc: "Cross-functional signals surface account health", type: "int" },
-  { id: 6, label: "Full data warehouse", desc: "System of record established. Switching becomes irrational.", type: "lock" },
+  { n: 1, label: "Account research agents", desc: "Useful enough to justify connecting data", tag: "wedge", tc: C.teal },
+  { n: 2, label: "Calendar integration", desc: "Sellers see pre-call context" },
+  { n: 3, label: "Email integration", desc: "Communication patterns enrich profiles" },
+  { n: 4, label: "CRM integration", desc: "Pipeline data flows into unified view" },
+  { n: 5, label: "Slack + support tickets", desc: "Cross-functional signals surface" },
+  { n: 6, label: "Full data warehouse", desc: "System of record. Switching = irrational.", tag: "lock-in", tc: C.salmon },
 ];
 
-const kanaQuestions = [
-  { id: 1, label: "Which agent earns the first integration?", desc: "Synthetic audience expansion has urgency — third-party data is degrading now. But analytics agents show value fastest. Campaign management requires deepest stack access." },
-  { id: 2, label: "Which integration makes the second rational?", desc: "If the wedge agent connects to the CDP, the next rational step is the ad platform. If it connects to the CRM first, it's the analytics layer. Sequence depends on the wedge." },
-  { id: 3, label: "Where does data gravity accumulate?", desc: "When agent configurations, audience segments, and campaign learnings compound in one place, switching becomes irrational. The question: how many campaigns until that threshold?" },
-  { id: 4, label: "What's the 'calendar moment' for marketing?", desc: "Rox's calendar integration made agents part of daily workflow. What's the equivalent for marketing teams — the integration that makes Kana ambient?" },
+const kanaQs = [
+  { id: 1, q: "Which agent earns the first integration?", a: "Synthetic audience expansion has urgency — third-party data is degrading now. But analytics agents show value fastest. Campaign management requires deepest stack access." },
+  { id: 2, q: "Which integration makes the second rational?", a: "If the wedge connects to the CDP, next is the ad platform. If CRM first, it's analytics. Sequence depends on the wedge." },
+  { id: 3, q: "Where does data gravity accumulate?", a: "When agent configs, audience segments, and campaign learnings compound in one place, switching becomes irrational. How many campaigns until that threshold?" },
+  { id: 4, q: "What's the 'calendar moment' for marketing?", a: "Rox's calendar integration made agents ambient — part of daily workflow, not a tool you check. What's the marketing equivalent?" },
 ];
 
-const agentTypes = [
-  { id: "audience", name: "Audience Targeting", tagline: "Synthetic data replaces degrading third-party data", urgency: "High", urgencyColor: "#D94F4F", ttv: "Days", stack: "Medium", setup: ["Connect CDP or CRM", "Import existing audience segments", "Define campaign objectives"], core: "Agent generates expanded audience using synthetic data that outperforms existing third-party segments", aha: "First campaign using Kana-built audience outperforms incumbent segments on ROAS", next: "Ad platform (Meta, Google) for closed-loop performance measurement", verdict: "Strongest wedge candidate. Third-party data deprecation is a hair-on-fire problem. Output is immediately measurable. Lowest setup friction.", vType: "strong" },
-  { id: "analytics", name: "Analytics Agent", tagline: "Real-time performance explanations", urgency: "High", urgencyColor: "#D94F4F", ttv: "Hours", stack: "High", setup: ["Connect analytics platforms", "Connect ad platforms", "Map KPI definitions"], core: "Agent surfaces a performance anomaly and explains why it happened before the team notices", aha: "Analyst gets an actionable insight they would have missed or found 48 hours later", next: "Campaign management tools for the agent to recommend and execute optimizations", verdict: "Fastest time-to-value but requires deepest initial stack access. Works best as a second agent after trust is established.", vType: "medium" },
-  { id: "campaign", name: "Campaign Mgmt", tagline: "Cross-channel campaign orchestration", urgency: "Medium", urgencyColor: C.salmon, ttv: "Weeks", stack: "Very High", setup: ["Connect all ad platforms", "Connect CRM + CDP", "Connect creative asset systems", "Map budget allocation rules"], core: "Agent autonomously reallocates budget across channels based on real-time performance", aha: "A reallocation decision the team would have made — but 3 days faster and with better data", next: "Reporting layer, then finance systems for budget reconciliation", verdict: "Highest value once established, but requires most setup. This is the expansion agent, not the wedge.", vType: "later" },
-  { id: "engagement", name: "Customer Engagement", tagline: "Lifecycle optimization at every touchpoint", urgency: "Medium", urgencyColor: C.salmon, ttv: "Weeks", stack: "High", setup: ["Connect CRM", "Connect email/messaging platforms", "Connect product analytics", "Define lifecycle stages"], core: "Agent identifies at-risk customers and triggers retention interventions before churn signals appear", aha: "A customer saved that would have churned under the old workflow", next: "Support systems, then product analytics for deeper behavioral triggers", verdict: "Strong retention value but requires rich behavioral data. Better as a month-3 expansion than a day-1 deployment.", vType: "later" },
-  { id: "visibility", name: "AI Visibility", tagline: "Ensure LLMs recommend your brand", urgency: "Emerging", urgencyColor: C.teal, ttv: "Weeks", stack: "Low", setup: ["Define brand and product taxonomy", "Connect content management system", "Map competitor landscape"], core: "Agent monitors how LLMs and answer engines represent the brand and identifies gaps", aha: "Team discovers their brand is invisible in AI answers — and gets a concrete fix", next: "Content platforms for automated optimization, then SEO tools", verdict: "Novel and differentiated. Low setup friction. But the buyer may differ from other agents — could create a parallel entry point.", vType: "wildcard" },
+const agents = [
+  { id: "audience", name: "Audience", full: "Audience Targeting", tagline: "Synthetic data replaces degrading third-party data", urgency: "High", ttv: "Days", stack: "Medium", setup: ["Connect CDP or CRM", "Import existing segments", "Define campaign objectives"], core: "Agent generates expanded audience using synthetic data that outperforms third-party segments", aha: "First campaign using Kana-built audience outperforms incumbent segments on ROAS", next: "Ad platform (Meta, Google) for closed-loop measurement", verdict: "Strongest wedge. Third-party data deprecation is hair-on-fire. Output is immediately measurable. Lowest setup friction.", vLabel: "STRONGEST WEDGE", vColor: C.teal, vBg: C.tealBg },
+  { id: "analytics", name: "Analytics", full: "Analytics Agent", tagline: "Real-time performance explanations", urgency: "High", ttv: "Hours", stack: "High", setup: ["Connect analytics platforms", "Connect ad platforms", "Map KPI definitions"], core: "Agent surfaces a performance anomaly and explains why before the team notices", aha: "Analyst gets an actionable insight they would've missed or found 48hrs later", next: "Campaign management tools for recommendations and execution", verdict: "Fastest time-to-value but deepest initial stack access. Best as agent #2 after trust is built.", vLabel: "STRONG — WITH CAVEATS", vColor: "#3B6FC4", vBg: "#EBF1FA" },
+  { id: "campaign", name: "Campaign", full: "Campaign Management", tagline: "Cross-channel orchestration", urgency: "Medium", ttv: "Weeks", stack: "Very High", setup: ["Connect all ad platforms", "Connect CRM + CDP", "Connect creative assets", "Map budget rules"], core: "Agent autonomously reallocates budget across channels based on real-time performance", aha: "A reallocation the team would've made — but 3 days faster with better data", next: "Reporting layer, then finance for budget reconciliation", verdict: "Highest value once established, most setup. This is the expansion agent, not the wedge.", vLabel: "EXPANSION AGENT", vColor: C.salmonDeep, vBg: C.salmonBg },
+  { id: "engagement", name: "Engagement", full: "Customer Engagement", tagline: "Lifecycle optimization", urgency: "Medium", ttv: "Weeks", stack: "High", setup: ["Connect CRM", "Connect email/messaging", "Connect product analytics", "Define lifecycle stages"], core: "Agent identifies at-risk customers and triggers retention interventions before churn signals appear", aha: "A customer saved that would've churned under old workflow", next: "Support systems, then product analytics for deeper triggers", verdict: "Strong retention value but needs behavioral data that accumulates. Better as month-3 expansion.", vLabel: "EXPANSION AGENT", vColor: C.salmonDeep, vBg: C.salmonBg },
+  { id: "visibility", name: "AI Visibility", full: "AI Visibility (AEO)", tagline: "Ensure LLMs recommend your brand", urgency: "Emerging", ttv: "Weeks", stack: "Low", setup: ["Define brand taxonomy", "Connect CMS", "Map competitor landscape"], core: "Agent monitors how LLMs and answer engines represent the brand and identifies gaps", aha: "Team discovers their brand is invisible in AI answers — gets a concrete fix", next: "Content platforms for optimization, then SEO tools", verdict: "Novel, differentiated. Low setup friction. But the buyer might differ — could be a parallel entry, not sequential.", vLabel: "WILDCARD", vColor: "#7B5EA7", vBg: "#F3EFF8" },
 ];
 
-const vStyles = {
-  strong: { color: C.teal, bg: C.tealLight, label: "STRONGEST WEDGE" },
-  medium: { color: "#3B6FC4", bg: "#EBF1FA", label: "STRONG — WITH CAVEATS" },
-  later: { color: C.salmon, bg: `${C.salmon}15`, label: "EXPANSION AGENT" },
-  wildcard: { color: "#7B5EA7", bg: "#F3EFF8", label: "PARALLEL ENTRY" },
-};
-
-const pilotPatterns = [
-  { id: "recurring", label: "Recurring", desc: "Same agent setup appears across 3+ pilots with minimal variation", action: "Candidate for productization — build as a template", examples: ["Audience expansion from CRM → Meta Lookalike replacement", "Weekly performance anomaly digest for marketing leads", "Churn risk scoring from product usage data"], color: C.teal },
-  { id: "variant", label: "Recurring + Variants", desc: "Similar core logic, adapted per customer's stack or workflow", action: "Productize the core, keep the edges configurable", examples: ["Campaign optimization — same logic, different ad platform APIs", "Attribution modeling — same framework, different channel mix", "Budget reallocation — same triggers, different approval workflows"], color: C.salmon },
-  { id: "bespoke", label: "Genuinely Bespoke", desc: "Configuration unique to this customer's infrastructure", action: "Keep configurable — this is what 'loosely coupled' is for", examples: ["Custom data warehouse schema integrations", "Industry-specific compliance workflows", "Legacy system adapters for non-standard martech stacks"], color: C.navy },
+const pilotTypes = [
+  { id: "recurring", label: "Recurring", desc: "Same setup across 3+ pilots with minimal variation", action: "Productize — build as a template", examples: ["Audience expansion from CRM → Meta Lookalike replacement", "Weekly anomaly digest for marketing leads", "Churn risk scoring from usage data"], color: C.teal },
+  { id: "variant", label: "Variants", desc: "Similar core logic, adapted per customer's stack", action: "Productize the core, keep edges configurable", examples: ["Campaign optimization — same logic, different ad APIs", "Attribution modeling — same framework, different channels", "Budget reallocation — same triggers, different approvals"], color: C.salmonDeep },
+  { id: "bespoke", label: "Bespoke", desc: "Unique to this customer's infrastructure", action: "Keep configurable — this is what 'loosely coupled' is for", examples: ["Custom data warehouse schemas", "Industry-specific compliance", "Legacy system adapters"], color: C.navy },
 ];
 
-const checks = [
-  { id: 1, label: "Unified customer IDs exist", desc: "If customer records are fragmented with no unified ID, agents produce contradictory recommendations.", risk: "blocker" },
-  { id: 2, label: "Data freshness < 24 hours", desc: "Real-time agents on stale data give teams false confidence in outdated signals.", risk: "blocker" },
-  { id: 3, label: "At least one clean integration path", desc: "The pilot needs one well-maintained API connection to demonstrate value.", risk: "risk" },
-  { id: 4, label: "Internal champion with workflow authority", desc: "Someone who can act on agent recommendations without 3 layers of approval.", risk: "risk" },
-  { id: 5, label: "Clear success metric defined pre-pilot", desc: "If the team can't articulate what 'working' looks like before deployment, they won't recognize it after.", risk: "risk" },
+const readyChecks = [
+  { id: 1, label: "Unified customer IDs", desc: "Fragmented records = contradictory agent recommendations.", severity: "blocker" },
+  { id: 2, label: "Data freshness < 24hrs", desc: "Real-time agents on stale data = false confidence.", severity: "blocker" },
+  { id: 3, label: "One clean integration path", desc: "At least one well-maintained API to demonstrate value.", severity: "risk" },
+  { id: 4, label: "Champion with authority", desc: "Someone who can act on recommendations without 3 layers of approval.", severity: "risk" },
+  { id: 5, label: "Success metric defined upfront", desc: "If the team can't define 'working' before deployment, they won't recognize it after.", severity: "risk" },
 ];
 
-const patterns = [
-  { id: "dual", kana: "CMO buys Kana. Marketing analysts use it daily.", label: "The dual-persona activation problem", mine: "Built a B2B learning product where companies bought training but individual engineers had to engage with it. Found the segment where learner motivation and company outcome were the same thing — hit 4.6/5 CSAT on mandatory corporate training.", insight: "Kana's activation metrics need to track analyst adoption, not just CMO purchase.", color: C.teal },
-  { id: "scalable", kana: "Every pilot pulls the roadmap differently.", label: "Scaling what works vs. solving per customer", mine: "Faced a conversion problem where the obvious fix was training each rep. Rejected that — recurring tax. Built a scalable credibility asset (expert videos) that works regardless of who's on the call. 14% conversion lift, ~$200K revenue. Now standard practice.", insight: "Find the structural fix that works at N+1 customers, not the bespoke fix for customer N.", color: C.salmon },
-  { id: "validate", kana: "Multiple agent types compete for engineering.", label: "Validating before committing resources", mine: "VP Sales wanted Product Marketing. I wanted Growth PM. Proposed a 2-week webinar test instead of a 6-month build. 3x demand signal. Launched in 2 months, 4.8/5 rating.", insight: "When feedback pulls the roadmap five ways, design the cheapest test that separates signal from noise.", color: "#3B6FC4" },
-  { id: "constraint", kana: "Not every prospect should become a pilot.", label: "When the constraint isn't yours to solve", mine: "Spent months optimizing a course where I couldn't control instructor quality. CSAT improved (4.19→4.65), but the product was sunsetted. Lesson: identify non-negotiable constraints early.", insight: "Deploying agents on broken data infrastructure is the same pattern. Say 'not yet' to protect the product.", color: "#7B5EA7" },
+const patternMatches = [
+  { id: "dual", kana: "CMO buys. Analysts use it daily.", label: "Dual-persona activation", mine: "Built B2B learning where companies bought but engineers had to engage. Found the segment where learner motivation = company outcome. Hit 4.6/5 CSAT on mandatory corporate training.", so: "Kana's metrics need to track analyst adoption, not just CMO purchase.", color: C.teal },
+  { id: "scale", kana: "Every pilot pulls the roadmap differently.", label: "Scale vs. bespoke", mine: "Conversion problem — obvious fix was training each rep. Rejected that (recurring tax). Built scalable expert videos that work regardless of who's on the call. 14% lift, ~$200K. Now standard practice.", so: "Find the structural fix for N+1 customers, not the bespoke fix for customer N.", color: C.salmonDeep },
+  { id: "test", kana: "Multiple agents compete for eng resources.", label: "Validate before committing", mine: "VP Sales wanted Product Marketing. I wanted Growth PM. 2-week webinar test instead of 6-month build. 3x demand signal. Launched in 2 months, 4.8/5 rating.", so: "When feedback pulls five ways, design the cheapest test that separates signal from noise.", color: "#3B6FC4" },
+  { id: "no", kana: "Not every prospect should be a pilot.", label: "The constraint isn't yours to solve", mine: "Spent months optimizing a course where I couldn't control instructor quality. CSAT improved (4.19→4.65) but product was sunsetted. Lesson: identify constraints early.", so: "Deploying agents on broken data = same pattern. The PM's job includes saying 'not yet.'", color: "#7B5EA7" },
 ];
 
-// ─── Tab Components ──────────────────────────────────────
+// ─── Tab 1: Path Dependence ──────────────────────────────
 
-const PathTab = ({ onNext }) => {
+const Tab1 = ({ onNext }) => {
   const [expQ, setExpQ] = useState(null);
   return (
     <div>
-      <div style={{ marginBottom: 44 }}>
-        <h2 style={{ fontFamily: f.heading, fontSize: 32, fontWeight: 800, color: C.text, margin: "0 0 16px", lineHeight: 1.15 }}>
-          Manufacturing Path Dependence<br />in <span style={{ color: C.salmon }}>Marketing</span>
+      <div style={{ marginBottom: 44, textAlign: "center" }}>
+        
+        <h2 style={{ fontFamily: f.h, fontSize: 30, fontWeight: 800, color: C.text, margin: "0 0 14px", lineHeight: 1.15 }}>
+          Manufacturing <span style={{ color: C.salmon }}>Path Dependence</span>
         </h2>
-        <p style={{ fontFamily: f.body, fontSize: 16, lineHeight: 1.7, color: C.textSoft, maxWidth: 620 }}>
-          Kana is playing the same strategic game as the best applied AI companies — using today's AI to earn data and integrations, building toward a system of record that compounds as models improve. The founders have run this play three times before. The PM question isn't <em>whether</em> this strategy is right. It's how to execute it in marketing, where the terrain is harder.
+        <p style={{ fontFamily: f.b, fontSize: 16, lineHeight: 1.7, color: C.textMuted, maxWidth: 560, margin: "0 auto" }}>
+          Kana's founders have built and exited three companies on the same thesis. The strategy is right. The question is how to execute it in marketing — where everything is messier.
         </p>
       </div>
 
-      <SectionLabel>Why marketing is harder terrain</SectionLabel>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 40 }}>
+      <div style={{ fontFamily: f.m, fontSize: 10, color: C.textLight, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 12 }}>Why marketing is harder</div>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 36 }}>
         {[
-          { l: "Sales stacks", v: "5–8 core tools", s: "CRM, email, calendar, Gong, LinkedIn — relatively consolidated" },
-          { l: "Marketing stacks", v: "15–30+ tools", s: "CDPs, DSPs, analytics, email, social, CMS, attribution, creative — deeply fragmented" },
-          { l: "Sales buyer", v: "VP Sales / CRO", s: "One decision-maker, clear P&L ownership" },
-          { l: "Marketing buyer", v: "CMO + specialists", s: "Distributed authority across performance, brand, content, ops" },
-        ].map((item, i) => (
-          <div key={i} style={{ background: C.white, border: `1px solid ${C.border}`, borderRadius: 12, padding: "18px 20px" }}>
-            <div style={{ fontFamily: f.mono, fontSize: 10, color: C.textMuted, letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 6 }}>{item.l}</div>
-            <div style={{ fontFamily: f.heading, fontSize: 20, fontWeight: 800, color: C.text, marginBottom: 6 }}>{item.v}</div>
-            <div style={{ fontFamily: f.body, fontSize: 13, color: C.textMuted, lineHeight: 1.5 }}>{item.s}</div>
-          </div>
+          { l: "Sales stacks", v: "5–8 tools", s: "CRM, email, calendar, Gong, LinkedIn" },
+          { l: "Marketing stacks", v: "15–30+ tools", s: "CDPs, DSPs, analytics, email, social, CMS, attribution, creative..." },
+          { l: "Sales buyer", v: "One person", s: "VP Sales / CRO with clear P&L ownership" },
+          { l: "Marketing buyer", v: "A committee", s: "CMO + performance + brand + content + ops" },
+        ].map((x, i) => (
+          <Card key={i} style={{ padding: 20 }}>
+            
+            <div style={{ fontFamily: f.m, fontSize: 10, color: C.textLight, letterSpacing: "0.05em", textTransform: "uppercase", marginBottom: 4 }}>{x.l}</div>
+            <div style={{ fontFamily: f.h, fontSize: 20, fontWeight: 800, color: C.text, marginBottom: 4 }}>{x.v}</div>
+            <div style={{ fontFamily: f.b, fontSize: 13, color: C.textMuted, lineHeight: 1.4 }}>{x.s}</div>
+          </Card>
         ))}
       </div>
 
-      <Callout>More fragmentation means more integrations needed to become the system of record. But it also means more "tool soup" pain — which is exactly the pain Kana is built to resolve. The complexity is both the obstacle and the opportunity.</Callout>
+      <Aside>More fragmentation = more integrations needed for lock-in. But also more "tool soup" pain. The complexity is both the obstacle and the opportunity.</Aside>
 
-      <Divider />
-
-      {/* Rox reference — dark branded block */}
-      <div style={{ background: C.blackSection, borderRadius: 16, padding: "28px 30px", marginBottom: 40 }}>
-        <div style={{ marginBottom: 14 }}>
-          <div style={{ fontFamily: f.mono, fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: "#666", marginBottom: 6 }}>Reference case</div>
-          <div style={{ fontFamily: f.heading, fontSize: 16, fontWeight: 700, color: C.white, letterSpacing: "0.02em" }}>Rox · AI-native CRM · $50M raised</div>
-        </div>
-        <p style={{ fontFamily: f.body, fontSize: 15, color: "#CCC", lineHeight: 1.7, margin: "0 0 20px", maxWidth: 600 }}>
-          Rox is building the system of record for revenue teams by deliberately sequencing their integration path. Each step earns the next. Same strategic game as Kana — different terrain.
+      {/* Rox block */}
+      <Card style={{ background: C.black, marginTop: 32, marginBottom: 36, padding: 28 }}>
+        <div style={{ fontFamily: f.m, fontSize: 10, letterSpacing: "0.12em", textTransform: "uppercase", color: "#555", marginBottom: 6 }}>Reference case</div>
+        <div style={{ fontFamily: f.h, fontSize: 18, fontWeight: 700, color: "#FFF", marginBottom: 12 }}>Rox · AI-native CRM · $50M raised</div>
+        <p style={{ fontFamily: f.b, fontSize: 14, color: "#999", lineHeight: 1.65, marginBottom: 20 }}>
+          Building the system of record for revenue teams by sequencing integrations deliberately. Same strategic game as Kana — different terrain.
         </p>
-
-        {/* Steps as a static visual ladder, not cards */}
         <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
           {roxSteps.map((s, i) => (
-            <div key={s.id} style={{ display: "flex", alignItems: "stretch" }}>
-              {/* Left: line + dot */}
-              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 32, flexShrink: 0 }}>
+            <div key={s.n} style={{ display: "flex", alignItems: "stretch" }}>
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 28, flexShrink: 0 }}>
                 <div style={{
-                  width: 24, height: 24, borderRadius: "50%",
-                  background: s.type === "lock" ? C.salmon : s.type === "wedge" ? C.teal : "#2A3550",
+                  width: 22, height: 22, borderRadius: "50%",
+                  background: s.tag === "lock-in" ? C.salmon : s.tag === "wedge" ? C.teal : "#333",
                   display: "flex", alignItems: "center", justifyContent: "center",
-                  fontFamily: f.mono, fontSize: 10, fontWeight: 600, color: C.white, flexShrink: 0,
-                }}>{s.id}</div>
-                {i < roxSteps.length - 1 && (
-                  <div style={{ width: 1, flex: 1, background: "#2A3550", minHeight: 20 }} />
-                )}
+                  fontFamily: f.m, fontSize: 10, fontWeight: 600, color: "#FFF",
+                }}>{s.n}</div>
+                {i < roxSteps.length - 1 && <div style={{ width: 1, flex: 1, background: "#333", minHeight: 16 }} />}
               </div>
-              {/* Right: content */}
-              <div style={{ paddingLeft: 14, paddingBottom: i < roxSteps.length - 1 ? 16 : 0 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <span style={{ fontFamily: f.body, fontSize: 14, fontWeight: 600, color: C.white }}>{s.label}</span>
-                  {s.type === "wedge" && <span style={{ fontFamily: f.mono, fontSize: 9, color: C.teal, letterSpacing: "0.06em", textTransform: "uppercase", fontWeight: 600 }}>Wedge</span>}
-                  {s.type === "lock" && <span style={{ fontFamily: f.mono, fontSize: 9, color: C.salmon, letterSpacing: "0.06em", textTransform: "uppercase", fontWeight: 600 }}>Lock-in</span>}
+              <div style={{ paddingLeft: 14, paddingBottom: i < roxSteps.length - 1 ? 14 : 0 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <span style={{ fontFamily: f.b, fontSize: 14, fontWeight: 600, color: "#FFF" }}>{s.label}</span>
+                  {s.tag && <span style={{ fontFamily: f.m, fontSize: 9, color: s.tc, letterSpacing: "0.05em", textTransform: "uppercase", fontWeight: 600 }}>{s.tag}</span>}
                 </div>
-                <div style={{ fontFamily: f.body, fontSize: 13, color: "#888", marginTop: 2, lineHeight: 1.4 }}>{s.desc}</div>
+                <div style={{ fontFamily: f.b, fontSize: 12, color: "#666", marginTop: 2 }}>{s.desc}</div>
               </div>
             </div>
           ))}
         </div>
-        <div style={{ textAlign: "center", fontFamily: f.mono, fontSize: 10, color: "#555", letterSpacing: "0.1em", padding: "14px 0 0" }}>EACH STEP EARNS THE NEXT</div>
-      </div>
+        <div style={{ textAlign: "center", fontFamily: f.m, fontSize: 9, color: "#444", letterSpacing: "0.1em", marginTop: 14 }}>EACH STEP EARNS THE NEXT</div>
+      </Card>
 
-      <Divider />
-
-      <SectionLabel>PM questions for Kana's integration ladder</SectionLabel>
-      <p style={{ fontFamily: f.body, fontSize: 14, color: C.textMuted, lineHeight: 1.6, marginBottom: 20, maxWidth: 580 }}>
-        The founders understand path dependence. The operational challenge is designing the specific sequence for marketing.
-      </p>
+      {/* Kana questions */}
+      <div style={{ fontFamily: f.m, fontSize: 10, color: C.textLight, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 12 }}>So what's Kana's version?</div>
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        {kanaQuestions.map((q) => (
-          <div key={q.id} onClick={() => setExpQ(expQ === q.id ? null : q.id)}
-            style={{
-              background: expQ === q.id ? C.creamDark : C.white,
-              border: `1px solid ${expQ === q.id ? C.salmonLight : C.border}`,
-              borderRadius: 10, padding: "16px 20px", cursor: "pointer", transition: "all 0.2s",
-            }}>
+        {kanaQs.map((q) => (
+          <Card key={q.id} hover onClick={() => setExpQ(expQ === q.id ? null : q.id)} style={{ padding: "16px 20px", cursor: "pointer" }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <div style={{ fontFamily: f.body, fontSize: 15, fontWeight: 600, color: expQ === q.id ? C.salmon : C.text }}>{q.label}</div>
-              <div style={{ fontFamily: f.body, fontSize: 18, color: C.textLight, transform: expQ === q.id ? "rotate(45deg)" : "none", transition: "transform 0.2s" }}>+</div>
+              <span style={{ fontFamily: f.b, fontSize: 15, fontWeight: 600, color: expQ === q.id ? C.salmonDeep : C.text }}>{q.q}</span>
+              <span style={{ fontSize: 16, color: C.textLight, transform: expQ === q.id ? "rotate(45deg)" : "none", transition: "transform 0.2s" }}>+</span>
             </div>
             {expQ === q.id && (
-              <div style={{ fontFamily: f.body, fontSize: 14, color: C.textSoft, lineHeight: 1.7, marginTop: 14, paddingTop: 14, borderTop: `1px solid ${C.borderLight}` }}>{q.desc}</div>
+              <div style={{ fontFamily: f.b, fontSize: 14, color: C.textSoft, lineHeight: 1.7, marginTop: 14, paddingTop: 14, borderTop: `1px solid ${C.border}` }}>{q.a}</div>
             )}
-          </div>
+          </Card>
         ))}
       </div>
-      <NextTabButton onClick={onNext} label="The Activation Ladder" teaser="Five agent types, five different paths to value. Which one opens the door?" />
+
+      <NextBtn onClick={onNext} label="The Activation Ladder" teaser="Five agent types. Five paths to value. Which one opens the door?" />
     </div>
   );
 };
 
-const ActivationTab = ({ onNext }) => {
+// ─── Tab 2: Activation Ladder ────────────────────────────
+
+const Tab2 = ({ onNext }) => {
   const [sel, setSel] = useState("audience");
-  const a = agentTypes.find((x) => x.id === sel);
-  const vs = vStyles[a.vType];
+  const a = agents.find((x) => x.id === sel);
   return (
     <div>
-      <div style={{ marginBottom: 44 }}>
-        <h2 style={{ fontFamily: f.heading, fontSize: 32, fontWeight: 800, color: C.text, margin: "0 0 16px", lineHeight: 1.15 }}>The Activation Ladder</h2>
-        <p style={{ fontFamily: f.body, fontSize: 16, lineHeight: 1.7, color: C.textSoft, maxWidth: 620 }}>
-          Each agent type has a different activation path — different setup, different core actions, different aha moments. The PM problem: which agent initiates the sequence that compounds?
+      <div style={{ marginBottom: 44, textAlign: "center" }}>
+        
+        <h2 style={{ fontFamily: f.h, fontSize: 30, fontWeight: 800, color: C.text, margin: "0 0 14px", lineHeight: 1.15 }}>The <span style={{ color: C.salmon }}>Activation</span> Ladder</h2>
+        <p style={{ fontFamily: f.b, fontSize: 16, lineHeight: 1.7, color: C.textMuted, maxWidth: 560, margin: "0 auto" }}>
+          Each agent type has a totally different path to "wow, we need this." The PM problem: which one starts the chain reaction?
         </p>
       </div>
 
-      <SectionLabel>Select agent type</SectionLabel>
-      <div style={{ display: "flex", gap: 8, marginBottom: 28, flexWrap: "wrap" }}>
-        {agentTypes.map((x) => (
-          <button key={x.id} onClick={() => setSel(x.id)}
-            style={{
-              fontFamily: f.body, fontSize: 13, fontWeight: sel === x.id ? 700 : 500,
-              color: sel === x.id ? C.white : C.textSoft,
-              background: sel === x.id ? C.blackSection : C.white,
-              border: `1px solid ${sel === x.id ? C.blackSection : C.border}`,
-              borderRadius: 8, padding: "10px 16px", cursor: "pointer", transition: "all 0.15s",
-            }}>{x.name}</button>
+      <div style={{ display: "flex", gap: 8, marginBottom: 24, flexWrap: "wrap" }}>
+        {agents.map((x) => (
+          <button key={x.id} onClick={() => setSel(x.id)} style={{
+            fontFamily: f.b, fontSize: 13, fontWeight: sel === x.id ? 700 : 500,
+            color: sel === x.id ? "#FFF" : C.textSoft,
+            background: sel === x.id ? C.black : C.card,
+            border: "none", borderRadius: 10, padding: "10px 16px",
+            cursor: "pointer", transition: "all 0.15s",
+            boxShadow: sel === x.id ? "none" : "0 1px 3px rgba(0,0,0,0.04)",
+          }}>{x.name}</button>
         ))}
       </div>
 
-      <div style={{ background: C.white, border: `1px solid ${C.border}`, borderRadius: 14, padding: 28, marginBottom: 28 }}>
-        <div style={{ marginBottom: 22 }}>
-          <h3 style={{ fontFamily: f.heading, fontSize: 24, fontWeight: 800, color: C.text, margin: "0 0 4px" }}>{a.name}</h3>
-          <div style={{ fontFamily: f.body, fontSize: 14, color: C.textMuted, fontStyle: "italic" }}>{a.tagline}</div>
-        </div>
+      <Card style={{ padding: 28, marginBottom: 24 }}>
+        <h3 style={{ fontFamily: f.h, fontSize: 24, fontWeight: 800, color: C.text, margin: "0 0 4px" }}>{a.full}</h3>
+        <div style={{ fontFamily: f.b, fontSize: 14, color: C.textMuted, marginBottom: 20 }}>{a.tagline}</div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, marginBottom: 28 }}>
+        <div style={{ display: "flex", gap: 10, marginBottom: 24 }}>
           {[
-            { l: "Buyer Urgency", v: a.urgency, c: a.urgencyColor },
-            { l: "Time to Value", v: a.ttv, c: C.text },
-            { l: "Stack Depth", v: a.stack, c: C.text },
+            { l: "Urgency", v: a.urgency },
+            { l: "Time to value", v: a.ttv },
+            { l: "Stack depth", v: a.stack },
           ].map((s, i) => (
-            <div key={i} style={{ background: C.cream, borderRadius: 10, padding: "12px 16px", textAlign: "center" }}>
-              <div style={{ fontFamily: f.mono, fontSize: 9, color: C.textMuted, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 4 }}>{s.l}</div>
-              <div style={{ fontFamily: f.heading, fontSize: 18, fontWeight: 700, color: s.c }}>{s.v}</div>
+            <div key={i} style={{ flex: 1, background: C.bg, borderRadius: 10, padding: "10px 14px", textAlign: "center" }}>
+              <div style={{ fontFamily: f.m, fontSize: 9, color: C.textLight, letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 3 }}>{s.l}</div>
+              <div style={{ fontFamily: f.h, fontSize: 15, fontWeight: 700, color: C.text }}>{s.v}</div>
             </div>
           ))}
         </div>
 
-        <Divider />
+        <div style={{ height: 1, background: C.border, margin: "0 0 24px" }} />
 
-        <SectionLabel>Activation flow</SectionLabel>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 20, marginBottom: 28 }}>
+        <div style={{ fontFamily: f.m, fontSize: 10, color: C.textLight, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 14 }}>Activation flow</div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 16, marginBottom: 24 }}>
           {[
-            { n: "1", l: "Setup", c: C.navy, content: a.setup.map((s, i) => <div key={i} style={{ fontFamily: f.body, fontSize: 13, color: C.textSoft, lineHeight: 1.5, padding: "3px 0 3px 18px", position: "relative" }}><span style={{ position: "absolute", left: 4, top: 9, width: 5, height: 5, borderRadius: "50%", background: C.border }} />{s}</div>) },
-            { n: "2", l: "Core Action", c: C.teal, content: <div style={{ fontFamily: f.body, fontSize: 13, color: C.textSoft, lineHeight: 1.7 }}>{a.core}</div> },
-            { n: "3", l: "Aha Moment", c: C.salmon, content: <div style={{ fontFamily: f.body, fontSize: 13, color: C.textSoft, lineHeight: 1.7 }}>{a.aha}</div> },
+            { n: "1", l: "Setup", c: a.setup.map((s, i) => <div key={i} style={{ fontFamily: f.b, fontSize: 12, color: C.textMuted, lineHeight: 1.5, padding: "2px 0" }}>• {s}</div>) },
+            { n: "2", l: "Core Action", c: <div style={{ fontFamily: f.b, fontSize: 12, color: C.textMuted, lineHeight: 1.6 }}>{a.core}</div> },
+            { n: "3", l: "Aha Moment", c: <div style={{ fontFamily: f.b, fontSize: 12, color: C.textMuted, lineHeight: 1.6 }}>{a.aha}</div> },
           ].map((p) => (
             <div key={p.n}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
-                <span style={{ width: 22, height: 22, borderRadius: "50%", background: p.c, display: "inline-flex", alignItems: "center", justifyContent: "center", fontFamily: f.mono, fontSize: 10, color: C.white, fontWeight: 600 }}>{p.n}</span>
-                <span style={{ fontFamily: f.mono, fontSize: 10, color: p.c, letterSpacing: "0.06em", textTransform: "uppercase", fontWeight: 600 }}>{p.l}</span>
+              <div style={{ marginBottom: 8 }}>
+                
+                <span style={{ fontFamily: f.m, fontSize: 10, color: C.textMuted, marginLeft: 6, letterSpacing: "0.05em", textTransform: "uppercase" }}>{p.l}</span>
               </div>
-              {p.content}
+              {p.c}
             </div>
           ))}
         </div>
 
-        <div style={{ background: C.cream, borderRadius: 10, padding: "14px 18px", marginBottom: 22 }}>
-          <div style={{ fontFamily: f.mono, fontSize: 9, color: C.textMuted, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 6 }}>Integration this earns →</div>
-          <div style={{ fontFamily: f.body, fontSize: 14, color: C.text, lineHeight: 1.5 }}>{a.next}</div>
+        <div style={{ background: C.bg, borderRadius: 10, padding: "12px 16px", marginBottom: 20 }}>
+          <div style={{ fontFamily: f.m, fontSize: 9, color: C.textLight, letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 4 }}>Integration this earns →</div>
+          <div style={{ fontFamily: f.b, fontSize: 14, color: C.text }}>{a.next}</div>
         </div>
 
-        <div style={{ borderTop: `1px solid ${C.borderLight}`, paddingTop: 18 }}>
-          <span style={{ display: "inline-block", fontSize: 10, fontFamily: f.mono, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: vs.color, background: vs.bg, padding: "5px 12px", borderRadius: 20 }}>{vs.label}</span>
-          <div style={{ fontFamily: f.body, fontSize: 14, color: C.textSoft, lineHeight: 1.7, marginTop: 12 }}>{a.verdict}</div>
+        <div style={{ background: a.vBg, borderRadius: 10, padding: "14px 18px" }}>
+          <div style={{ fontFamily: f.m, fontSize: 10, fontWeight: 600, color: a.vColor, marginBottom: 6 }}>{a.vLabel}</div>
+          <div style={{ fontFamily: f.b, fontSize: 13, color: C.textSoft, lineHeight: 1.65 }}>{a.verdict}</div>
         </div>
-      </div>
+      </Card>
 
-      <Callout>Activation isn't "agent deployed." It's "first decision made using agent output that the team couldn't have made without it." The specific decision varies — a better audience, a faster insight, a saved customer — but the structure is consistent.</Callout>
-      <NextTabButton onClick={onNext} label="From Pilots to Platform" teaser="Configurability is the right strategy. But when does a recurring configuration become a product feature?" />
+      <Aside>The meta-framework: activation isn't "agent deployed." It's "first decision made using agent output that the team couldn't have made without it."</Aside>
+
+      <NextBtn onClick={onNext} label="From Pilots to Platform" teaser="When does a recurring config become a product feature?" />
     </div>
   );
 };
 
-const PilotsTab = ({ onNext }) => {
+// ─── Tab 3: Pilots ───────────────────────────────────────
+
+const Tab3 = ({ onNext }) => {
   const [selP, setSelP] = useState("recurring");
   const [ck, setCk] = useState({});
   const toggle = (id) => setCk((p) => ({ ...p, [id]: !p[id] }));
   const cnt = Object.values(ck).filter(Boolean).length;
-  const score = cnt === 5 ? "Ready" : cnt >= 3 ? "Proceed with caution" : "Not ready";
-  const scoreC = cnt === 5 ? C.teal : cnt >= 3 ? C.salmon : "#D94F4F";
+  const score = cnt === 5 ? "Ready" : cnt >= 3 ? "Proceed carefully" : "Not yet";
 
   return (
     <div>
-      <div style={{ marginBottom: 44 }}>
-        <h2 style={{ fontFamily: f.heading, fontSize: 32, fontWeight: 800, color: C.text, margin: "0 0 16px", lineHeight: 1.15 }}>
-          From Pilots to <span style={{ color: C.salmon }}>Platform</span>
-        </h2>
-        <p style={{ fontFamily: f.body, fontSize: 16, lineHeight: 1.7, color: C.textSoft, maxWidth: 620 }}>
-          Configurability is the right strategy. The PM challenge is managing it at scale: knowing when a recurring configuration should graduate to a product feature, and when a pilot shouldn't start at all.
+      <div style={{ marginBottom: 44, textAlign: "center" }}>
+        
+        <h2 style={{ fontFamily: f.h, fontSize: 30, fontWeight: 800, color: C.text, margin: "0 0 14px", lineHeight: 1.15 }}>From Pilots to <span style={{ color: C.salmon }}>Platform</span></h2>
+        <p style={{ fontFamily: f.b, fontSize: 16, lineHeight: 1.7, color: C.textMuted, maxWidth: 560, margin: "0 auto" }}>
+          "Configurable" is the right strategy. The hard part: knowing when to productize and when to let it stay flexible.
         </p>
       </div>
 
-      <SectionLabel>The productization threshold</SectionLabel>
-      <div style={{ display: "flex", gap: 8, marginBottom: 20 }}>
-        {pilotPatterns.map((p) => (
+      <div style={{ fontFamily: f.m, fontSize: 10, color: C.textLight, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 12 }}>The productization threshold</div>
+      <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
+        {pilotTypes.map((p) => (
           <button key={p.id} onClick={() => setSelP(p.id)} style={{
-            flex: 1, fontFamily: f.body, fontSize: 13, fontWeight: selP === p.id ? 700 : 500,
-            color: selP === p.id ? C.white : C.textSoft,
-            background: selP === p.id ? p.color : C.white,
-            border: `1px solid ${selP === p.id ? p.color : C.border}`,
-            borderRadius: 8, padding: "10px 14px", cursor: "pointer", transition: "all 0.15s", textAlign: "left",
+            flex: 1, fontFamily: f.b, fontSize: 13, fontWeight: selP === p.id ? 700 : 500,
+            color: selP === p.id ? "#FFF" : C.textSoft,
+            background: selP === p.id ? p.color : C.card,
+            border: "none", borderRadius: 10, padding: "10px 14px", cursor: "pointer",
+            transition: "all 0.15s", textAlign: "left",
+            boxShadow: selP === p.id ? "none" : "0 1px 3px rgba(0,0,0,0.04)",
           }}>{p.label}</button>
         ))}
       </div>
+
       {(() => {
-        const p = pilotPatterns.find((x) => x.id === selP);
+        const p = pilotTypes.find((x) => x.id === selP);
         return (
-          <div style={{ background: C.white, border: `1px solid ${C.border}`, borderRadius: 14, padding: 24, marginBottom: 36 }}>
-            <div style={{ fontFamily: f.body, fontSize: 15, color: C.textSoft, lineHeight: 1.7, marginBottom: 16 }}>{p.desc}</div>
-            <div style={{ fontFamily: f.mono, fontSize: 12, color: p.color, marginBottom: 14, fontWeight: 600 }}>→ {p.action}</div>
-            <div style={{ fontFamily: f.mono, fontSize: 9, color: C.textMuted, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 8 }}>Examples</div>
+          <Card style={{ marginBottom: 32 }}>
+            <div style={{ fontFamily: f.b, fontSize: 15, color: C.textSoft, lineHeight: 1.7, marginBottom: 14 }}>{p.desc}</div>
+            <div style={{ fontFamily: f.m, fontSize: 12, color: p.color, fontWeight: 600, marginBottom: 14 }}>→ {p.action}</div>
             {p.examples.map((e, i) => (
-              <div key={i} style={{ fontFamily: f.body, fontSize: 13, color: C.textMuted, lineHeight: 1.6, padding: "3px 0 3px 18px", position: "relative" }}>
-                <span style={{ position: "absolute", left: 4, top: 9, width: 5, height: 5, borderRadius: "50%", background: p.color + "50" }} />{e}
-              </div>
+              <div key={i} style={{ fontFamily: f.b, fontSize: 13, color: C.textMuted, lineHeight: 1.5, padding: "2px 0" }}>• {e}</div>
             ))}
-          </div>
+          </Card>
         );
       })()}
 
-      <Callout>The discipline isn't choosing between configurable and productized — it's knowing when to reclassify. A configuration that appears bespoke in pilot 3 may reveal itself as recurring by pilot 12.</Callout>
+      <Aside>A config that looks bespoke in pilot 3 might reveal itself as recurring by pilot 12. The PM needs to instrument pilots to capture patterns — not just deliver them.</Aside>
 
-      <Divider />
+      <div style={{ height: 1, background: C.border, margin: "36px 0" }} />
 
-      <SectionLabel>Pre-pilot readiness diagnostic</SectionLabel>
-      <p style={{ fontFamily: f.body, fontSize: 14, color: C.textMuted, lineHeight: 1.6, marginBottom: 20, maxWidth: 580 }}>
-        Not every prospect should become a pilot. Deploying agents on broken data produces bad outcomes attributed to Kana.
+      <div style={{ fontFamily: f.m, fontSize: 10, color: C.textLight, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 12 }}>Pre-pilot readiness check</div>
+      <p style={{ fontFamily: f.b, fontSize: 14, color: C.textMuted, marginBottom: 16 }}>
+        Not every prospect should be a pilot. Bad agents on bad data = bad outcomes blamed on Kana.
       </p>
-      <div style={{ background: C.white, border: `1px solid ${C.border}`, borderRadius: 14, padding: 24, marginBottom: 24 }}>
-        {checks.map((c) => (
+      <Card>
+        {readyChecks.map((c) => (
           <div key={c.id} onClick={() => toggle(c.id)} style={{
-            display: "flex", gap: 14, padding: "16px 0",
+            display: "flex", gap: 14, padding: "14px 0",
             borderBottom: c.id < 5 ? `1px solid ${C.borderLight}` : "none", cursor: "pointer",
           }}>
             <div style={{
               width: 22, height: 22, borderRadius: 6,
               border: `2px solid ${ck[c.id] ? C.teal : C.border}`,
-              background: ck[c.id] ? C.tealLight : "transparent",
+              background: ck[c.id] ? C.tealBg : "transparent",
               display: "flex", alignItems: "center", justifyContent: "center",
               flexShrink: 0, transition: "all 0.15s",
             }}>
               {ck[c.id] && <span style={{ color: C.teal, fontSize: 14, fontWeight: 700 }}>✓</span>}
             </div>
-            <div style={{ flex: 1 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-                <span style={{ fontFamily: f.body, fontSize: 14, fontWeight: 600, color: ck[c.id] ? C.teal : C.text }}>{c.label}</span>
-                <Tag variant={c.risk === "blocker" ? "salmon" : "default"}>{c.risk}</Tag>
+            <div>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 3 }}>
+                <span style={{ fontFamily: f.b, fontSize: 14, fontWeight: 600, color: ck[c.id] ? C.teal : C.text }}>{c.label}</span>
+                <span style={{ fontFamily: f.m, fontSize: 10, color: C.textMuted }}>{c.severity}</span>
               </div>
-              <div style={{ fontFamily: f.body, fontSize: 13, color: C.textMuted, lineHeight: 1.6 }}>{c.desc}</div>
+              <div style={{ fontFamily: f.b, fontSize: 12, color: C.textMuted, lineHeight: 1.5 }}>{c.desc}</div>
             </div>
           </div>
         ))}
-        <div style={{ marginTop: 20, padding: "14px 18px", background: C.cream, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <span style={{ fontFamily: f.mono, fontSize: 10, color: C.textMuted, letterSpacing: "0.08em", textTransform: "uppercase" }}>Readiness</span>
-          <span style={{ fontFamily: f.heading, fontSize: 15, fontWeight: 700, color: scoreC }}>{cnt}/5 — {score}</span>
+        <div style={{ marginTop: 18, padding: "12px 16px", background: C.bg, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <span style={{ fontFamily: f.m, fontSize: 10, color: C.textLight, letterSpacing: "0.06em", textTransform: "uppercase" }}>Readiness</span>
+          <span style={{ fontFamily: f.h, fontSize: 15, fontWeight: 700, color: C.text }}>{cnt}/5 — {score}</span>
         </div>
-      </div>
+      </Card>
 
-      <Callout type="question">The hardest PM judgment call: when a high-value prospect fails the readiness check, do you deploy anyway or pass on revenue to protect the product's reputation?</Callout>
-      <NextTabButton onClick={onNext} label="Why Sid?" teaser="I've navigated structurally similar problems in a different domain. Here's the pattern match." />
+      <NextBtn onClick={onNext} label="Why Sid?" teaser="I've solved structurally similar problems. Here's the pattern match." />
     </div>
   );
 };
 
-const WhySidTab = () => {
+// ─── Tab 4: Why Sid? ─────────────────────────────────────
+
+const Tab4 = () => {
   const [exp, setExp] = useState(null);
   return (
     <div>
-      <div style={{ marginBottom: 44 }}>
-        <h2 style={{ fontFamily: f.heading, fontSize: 32, fontWeight: 800, color: C.text, margin: "0 0 16px", lineHeight: 1.15 }}>
-          Why <span style={{ color: C.salmon }}>Sid?</span>
-        </h2>
-        <p style={{ fontFamily: f.body, fontSize: 16, lineHeight: 1.7, color: C.textSoft, maxWidth: 620 }}>
-          I'm not a martech PM. I'm a product manager with 4 years of experience building B2B products in EdTech, currently pursuing an MS in Engineering Management at Purdue and looking for a product/growth internship. Here's why that's relevant.
+      <div style={{ marginBottom: 44, textAlign: "center" }}>
+        
+        <h2 style={{ fontFamily: f.h, fontSize: 30, fontWeight: 800, color: C.text, margin: "0 0 14px", lineHeight: 1.15 }}>Why <span style={{ color: C.salmon }}>Sid?</span></h2>
+        <p style={{ fontFamily: f.b, fontSize: 16, lineHeight: 1.7, color: C.textMuted, maxWidth: 560, margin: "0 auto" }}>
+          Not a martech PM. A product manager with 4 years of B2B experience who keeps walking into unfamiliar domains and figuring them out.
         </p>
       </div>
 
-      {/* Honest framing - salmon section like Kana's coral sections */}
-      <div style={{ background: C.salmonSection, borderRadius: 16, padding: "28px 32px", marginBottom: 40 }}>
-        <p style={{ fontFamily: f.body, fontSize: 15, color: C.blackSection, lineHeight: 1.7, margin: "0 0 12px" }}>
-          I don't have martech domain expertise. Tom and Vivek have 25+ years of it.
+      {/* Honest box */}
+      <Card style={{ background: C.salmonBg, marginBottom: 36, border: "none" }}>
+        <p style={{ fontFamily: f.b, fontSize: 15, color: C.black, lineHeight: 1.7, margin: "0 0 10px" }}>
+          Tom and Vivek have 25+ years of martech expertise. I'm not going to tell them how marketing technology works.
         </p>
-        <p style={{ fontFamily: f.body, fontSize: 15, color: C.blackSection, lineHeight: 1.7, margin: 0, fontWeight: 600 }}>
-          What I do have is a pattern of walking into unfamiliar B2B domains and solving structural product problems — the kind of problems this analysis is about. Every challenge in this artifact is one I've solved a version of in a different context.
+        <p style={{ fontFamily: f.b, fontSize: 15, color: C.black, lineHeight: 1.7, margin: 0, fontWeight: 600 }}>
+          But every PM challenge in this analysis? I've solved a version of it in a different context. Here's the receipts:
         </p>
-      </div>
+      </Card>
 
-      <SectionLabel>Pattern matches</SectionLabel>
+      <div style={{ fontFamily: f.m, fontSize: 10, color: C.textLight, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 12 }}>Pattern matches</div>
       <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 40 }}>
-        {patterns.map((p) => (
-          <div key={p.id} onClick={() => setExp(exp === p.id ? null : p.id)} style={{
-            background: exp === p.id ? C.creamDark : C.white,
-            border: `1px solid ${exp === p.id ? p.color + "40" : C.border}`,
-            borderRadius: 12, padding: "18px 22px", cursor: "pointer", transition: "all 0.2s",
-          }}>
+        {patternMatches.map((p) => (
+          <Card key={p.id} hover onClick={() => setExp(exp === p.id ? null : p.id)} style={{ padding: "18px 22px", cursor: "pointer" }}>
             <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
               <div style={{ flex: 1 }}>
-                <div style={{ fontFamily: f.mono, fontSize: 9, letterSpacing: "0.1em", textTransform: "uppercase", color: p.color, marginBottom: 6, fontWeight: 600 }}>Kana's challenge</div>
-                <div style={{ fontFamily: f.body, fontSize: 13, color: C.textMuted, marginBottom: 8 }}>{p.kana}</div>
-                <div style={{ fontFamily: f.heading, fontSize: 16, fontWeight: 700, color: exp === p.id ? p.color : C.text }}>{p.label}</div>
+                <div style={{ fontFamily: f.m, fontSize: 9, letterSpacing: "0.08em", textTransform: "uppercase", color: p.color, marginBottom: 6, fontWeight: 600 }}>
+                  Kana's challenge
+                </div>
+                <div style={{ fontFamily: f.b, fontSize: 13, color: C.textMuted, marginBottom: 8 }}>{p.kana}</div>
+                <div style={{ fontFamily: f.h, fontSize: 16, fontWeight: 700, color: exp === p.id ? p.color : C.text }}>{p.label}</div>
               </div>
-              <div style={{ fontSize: 18, color: C.textLight, transform: exp === p.id ? "rotate(45deg)" : "none", transition: "transform 0.2s", marginTop: 4 }}>+</div>
+              <span style={{ fontSize: 16, color: C.textLight, transform: exp === p.id ? "rotate(45deg)" : "none", transition: "transform 0.2s", marginTop: 4 }}>+</span>
             </div>
             {exp === p.id && (
-              <div style={{ marginTop: 16, paddingTop: 16, borderTop: `1px solid ${C.borderLight}` }}>
-                <div style={{ fontFamily: f.mono, fontSize: 9, letterSpacing: "0.1em", textTransform: "uppercase", color: C.textMuted, marginBottom: 8, fontWeight: 600 }}>What I did</div>
-                <div style={{ fontFamily: f.body, fontSize: 14, color: C.textSoft, lineHeight: 1.7, marginBottom: 16 }}>{p.mine}</div>
-                <div style={{ fontFamily: f.body, fontSize: 14, color: p.color, lineHeight: 1.6, fontWeight: 600, fontStyle: "italic" }}>{p.insight}</div>
+              <div style={{ marginTop: 16, paddingTop: 16, borderTop: `1px solid ${C.border}` }}>
+                <div style={{ fontFamily: f.m, fontSize: 9, letterSpacing: "0.08em", textTransform: "uppercase", color: C.textLight, marginBottom: 8, fontWeight: 600 }}>What I did</div>
+                <div style={{ fontFamily: f.b, fontSize: 14, color: C.textSoft, lineHeight: 1.7, marginBottom: 14 }}>{p.mine}</div>
+                <div style={{ fontFamily: f.b, fontSize: 14, color: p.color, lineHeight: 1.6, fontWeight: 600 }}>→ {p.so}</div>
               </div>
             )}
-          </div>
+          </Card>
         ))}
       </div>
 
-      <Divider />
+      <div style={{ height: 1, background: C.border, margin: "0 0 36px" }} />
 
-      <SectionLabel>What I'm looking for</SectionLabel>
-      <div style={{ background: C.white, border: `1px solid ${C.border}`, borderRadius: 14, padding: "24px 28px", marginBottom: 36 }}>
-        <p style={{ fontFamily: f.body, fontSize: 15, color: C.text, lineHeight: 1.7, margin: "0 0 12px", fontWeight: 600 }}>
-          A product/growth internship where I can test whether my approach to structural problem-solving transfers across domains.
+      <div style={{ fontFamily: f.m, fontSize: 10, color: C.textLight, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 12 }}>What I'm looking for</div>
+      <Card style={{ marginBottom: 32 }}>
+        <p style={{ fontFamily: f.b, fontSize: 15, color: C.text, lineHeight: 1.7, margin: "0 0 12px", fontWeight: 600 }}>
+          A product/growth internship where I test if my approach transfers across domains. 
         </p>
-        <p style={{ fontFamily: f.body, fontSize: 15, color: C.textSoft, lineHeight: 1.7, margin: "0 0 12px" }}>
-          You'd get someone with 4 years of PM reps who can contribute from day one. At my last company, I walked into a B2C org and helped build their B2B product from zero — it became one of their growth levers.
+        <p style={{ fontFamily: f.b, fontSize: 15, color: C.textSoft, lineHeight: 1.7, margin: "0 0 12px" }}>
+          You'd get someone with 4 years of PM reps who can contribute from day one. At my last company, I walked into a B2C org and built their B2B product from zero — it became a growth lever.
         </p>
-        <p style={{ fontFamily: f.body, fontSize: 15, color: C.textMuted, lineHeight: 1.7, margin: 0 }}>
-          Happy to be wrong about anything in this analysis. These are first drafts meant to start a conversation, not end one.
+        <p style={{ fontFamily: f.b, fontSize: 15, color: C.textMuted, lineHeight: 1.7, margin: 0 }}>
+          Happy to be wrong about any of this. That's the point — first drafts meant to start a conversation, not end one.
         </p>
-      </div>
+      </Card>
 
-      <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
         {[
-          { label: "LinkedIn", url: "https://www.linkedin.com/in/sidharthsundaram/" },
-          { label: "Portfolio", url: "https://sidharthsundaram.com/" },
-          { label: "Email", url: "mailto:sundar84@purdue.edu" },
+          { label: "LinkedIn ↗", url: "https://www.linkedin.com/in/sidharthsundaram/", bg: C.black, color: "#FFF" },
+          { label: "Portfolio ↗", url: "https://sidharthsundaram.com/", bg: C.salmonBg, color: C.salmonDeep },
+          { label: "Email ↗", url: "mailto:sundar84@purdue.edu", bg: C.tealBg, color: C.teal },
         ].map((lk, i) => (
           <a key={i} href={lk.url} target="_blank" rel="noopener noreferrer" style={{
-            fontFamily: f.mono, fontSize: 12, fontWeight: 500, color: C.blackSection, textDecoration: "none",
-            padding: "10px 18px", background: C.salmonLight, borderRadius: 8, transition: "all 0.15s",
+            fontFamily: f.m, fontSize: 12, fontWeight: 600, color: lk.color, textDecoration: "none",
+            padding: "10px 18px", background: lk.bg, borderRadius: 10, transition: "all 0.15s",
           }}
-            onMouseEnter={(e) => e.currentTarget.style.background = C.salmon}
-            onMouseLeave={(e) => e.currentTarget.style.background = C.salmonLight}
-          >{lk.label} ↗</a>
+            onMouseEnter={(e) => e.currentTarget.style.transform = "translateY(-1px)"}
+            onMouseLeave={(e) => e.currentTarget.style.transform = "none"}
+          >{lk.label}</a>
         ))}
       </div>
     </div>
@@ -527,14 +474,14 @@ const WhySidTab = () => {
 // ─── Main ────────────────────────────────────────────────
 
 const tabs = [
-  { id: "path", label: "Path Dependence", n: "01" },
-  { id: "act", label: "Activation Ladder", n: "02" },
-  { id: "pilot", label: "Pilots → Platform", n: "03" },
-  { id: "sid", label: "Why Sid?", n: "04" },
+  { id: "t1", label: "Path Dependence", n: "01" },
+  { id: "t2", label: "Activation", n: "02" },
+  { id: "t3", label: "Pilots → Platform", n: "03" },
+  { id: "t4", label: "Why Sid?", n: "04" },
 ];
 
-export default function KanaAnalysis() {
-  const [tab, setTab] = useState("path");
+export default function App() {
+  const [tab, setTab] = useState("t1");
   const go = (id) => {
     setTab(id);
     setTimeout(() => {
@@ -547,50 +494,51 @@ export default function KanaAnalysis() {
   return (
     <>
       <link href={fontLink} rel="stylesheet" />
-      <div style={{ background: C.cream, minHeight: "100vh", fontFamily: f.body }}>
+      <div style={{ background: C.bg, minHeight: "100vh", fontFamily: f.b }}>
         {/* Header */}
-        <div style={{ borderBottom: `1px solid ${C.border}`, padding: "24px 32px 0", background: C.white }}>
-          <div style={{ maxWidth: 780, margin: "0 auto" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
-              <Tag>Analysis</Tag>
-              <span style={{ fontFamily: f.mono, fontSize: 10, color: C.textLight }}>March 2026</span>
+        <div style={{ padding: "24px 32px 0" }}>
+          <Card style={{ maxWidth: 820, margin: "0 auto", borderRadius: 20, padding: "24px 32px 0", boxShadow: "0 2px 10px rgba(0,0,0,0.04)" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <Pill>Analysis</Pill>
+                <span style={{ fontFamily: f.m, fontSize: 10, color: C.textLight }}>Mar 2026</span>
+              </div>
             </div>
-            <h1 style={{ fontFamily: f.heading, fontSize: 38, fontWeight: 800, color: C.text, margin: "10px 0 8px", lineHeight: 1.1 }}>
-              Kana: PM Challenges in Scaling<br />
-              <span style={{ color: C.salmon }}>Configurable AI Agents</span>
+            <h1 style={{ fontFamily: f.h, fontSize: 32, fontWeight: 800, color: C.text, margin: "10px 0 6px", lineHeight: 1.1 }}>
+              Kana: PM Challenges in Scaling <span style={{ color: C.salmon }}>Configurable AI Agents</span>
             </h1>
-            <p style={{ fontFamily: f.body, fontSize: 15, color: C.textMuted, margin: "0 0 24px", maxWidth: 540, lineHeight: 1.6 }}>
-              The founders built this strategy three times before. This analysis focuses on the operational complexity — where the stack is deeper, the buyer is more distributed, and path dependence is harder to manufacture.
+            <p style={{ fontFamily: f.b, fontSize: 14, color: C.textMuted, margin: "0 0 22px", maxWidth: 520, lineHeight: 1.6 }}>
+              The founders built this strategy 3x before. This is about the operational complexity of executing it in marketing.
             </p>
-            <div style={{ display: "flex", gap: 0 }}>
+            <div style={{ display: "flex", gap: 0, borderTop: `1px solid ${C.border}`, marginLeft: -32, marginRight: -32, paddingLeft: 32, paddingRight: 32 }}>
               {tabs.map((t) => (
                 <button key={t.id} onClick={() => go(t.id)} style={{
-                  fontFamily: f.body, fontSize: 13, fontWeight: tab === t.id ? 700 : 500,
-                  color: tab === t.id ? C.text : C.textMuted, background: "transparent", border: "none",
-                  borderBottom: `2.5px solid ${tab === t.id ? C.salmon : "transparent"}`,
-                  padding: "10px 18px 14px", cursor: "pointer", transition: "all 0.15s",
-                  display: "flex", alignItems: "center", gap: 8,
+                  fontFamily: f.b, fontSize: 13, fontWeight: tab === t.id ? 700 : 500,
+                  color: tab === t.id ? C.text : C.textLight, background: "transparent", border: "none",
+                  borderBottom: `2.5px solid ${tab === t.id ? C.salmonDeep : "transparent"}`,
+                  padding: "12px 16px 14px", cursor: "pointer", transition: "all 0.15s",
+                  display: "flex", alignItems: "center", gap: 6,
                 }}>
-                  <span style={{ fontFamily: f.mono, fontSize: 10, color: tab === t.id ? C.salmon : C.textLight }}>{t.n}</span>
+                  <span style={{ fontFamily: f.m, fontSize: 10, color: tab === t.id ? C.salmonDeep : C.textLight }}>{t.n}</span>
                   {t.label}
                 </button>
               ))}
             </div>
-          </div>
+          </Card>
         </div>
 
         {/* Content */}
-        <div style={{ maxWidth: 780, margin: "0 auto", padding: "36px 32px 80px" }}>
-          {tab === "path" && <PathTab onNext={() => go("act")} />}
-          {tab === "act" && <ActivationTab onNext={() => go("pilot")} />}
-          {tab === "pilot" && <PilotsTab onNext={() => go("sid")} />}
-          {tab === "sid" && <WhySidTab />}
+        <div style={{ maxWidth: 820, margin: "0 auto", padding: "32px 32px 80px" }}>
+          {tab === "t1" && <Tab1 onNext={() => go("t2")} />}
+          {tab === "t2" && <Tab2 onNext={() => go("t3")} />}
+          {tab === "t3" && <Tab3 onNext={() => go("t4")} />}
+          {tab === "t4" && <Tab4 />}
         </div>
 
         {/* Footer */}
-        <div style={{ borderTop: `1px solid ${C.border}`, padding: "20px 32px", textAlign: "center", background: C.white }}>
-          <div style={{ fontFamily: f.mono, fontSize: 10, color: C.textLight, letterSpacing: "0.06em" }}>
-            Built by Sidharth Sundaram · Based on publicly available information · All frameworks are first drafts to be refined with real customer data
+        <div style={{ textAlign: "center", padding: "20px 32px 32px" }}>
+          <div style={{ fontFamily: f.m, fontSize: 10, color: C.textLight, letterSpacing: "0.04em" }}>
+            Built by Sidharth Sundaram · All frameworks are first drafts to be refined with real data · Happy to be wrong
           </div>
         </div>
       </div>
